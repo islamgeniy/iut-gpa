@@ -335,9 +335,27 @@ const defaults=[
   [],
   []
 ]
-const key='iut-grades-v1',fresh=()=>({data:structuredClone(defaults),targets:{5:4}})
+const key='iut-classic-grades',fresh=()=>({data:structuredClone(defaults),targets:{5:4}})
 let state=fresh(),term=5
-try{state=JSON.parse(localStorage.getItem(key))||state}catch{}
+// Keep the original browser record untouched. Only copy fields this layout uses.
+try{
+ const previous=localStorage.getItem('iut-grades-v1')
+ const saved=localStorage.getItem(key)
+ if(saved)state=JSON.parse(saved)
+ else if(previous){
+  const {data,targets}=JSON.parse(previous)
+  if(data.length>=terms.length)state={
+   data:data.slice(0,terms.length).map(list=>list.map(row=>row.slice(0,3))),
+   targets:Object.fromEntries(Object.entries(targets).filter(([i])=>Number(i)<terms.length))
+  }
+ }
+ if(previous){
+  const backup=document.createElement('button')
+  backup.textContent='Download original saved data'
+  backup.onclick=()=>saveBackup(previous,'IUT-original.json')
+  $('note').after(backup)
+ }
+}catch{}
 const ALL=-1
 new IntersectionObserver(([entry])=>{
  document.querySelector("main").classList.toggle("scrolled",!entry.isIntersecting)
@@ -471,10 +489,11 @@ $('reset').onclick=()=>{
 }
 render()
 
-$('download').onclick=()=>{
- const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}))
+$('download').onclick=()=>saveBackup(JSON.stringify(state,null,2),'IUT-grades.json')
+function saveBackup(json,filename){
+ const url=URL.createObjectURL(new Blob([json],{type:'application/json'}))
  const a=document.createElement('a')
- a.href=url;a.download='IUT-grades.json';a.click()
+ a.href=url;a.download=filename;a.click()
  setTimeout(()=>URL.revokeObjectURL(url),30000)
 }
 $('load').onclick=()=>$('file').click()
