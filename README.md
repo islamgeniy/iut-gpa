@@ -35,7 +35,7 @@ Multiply each grade’s point value by its course credits, add the results and d
 |---|---|---|---|---|---|---|---|---|---|
 | Points | 4.5 | 4.0 | 3.5 | 3.0 | 2.5 | 2.0 | 1.5 | 1.0 | 0 |
 
-Grade buttons use blue for A, green for B, amber for C, orange for D and red for F. The selected grade has a solid fill and a checkmark.
+Each grade has its own outline, from blue for A+ through green, yellow and orange to red for F. The selected grade has a solid fill and a checkmark.
 
 For example, a three-credit A+ and a two-credit B+ give **4.10** because (3 × 4.5 + 2 × 3.5) ÷ 5 = 4.10.
 
