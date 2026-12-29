@@ -101,12 +101,25 @@ button:hover{background-color:#edf2ff}
 :focus-visible{outline:3px solid #1463bf;outline-offset:2px}
 #target:focus-visible{outline-color:white}
 @media(hover:hover){.grades button:hover{box-shadow:0 0 0 2px var(--rim)}}
+
+.term-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#e6f6ff;color:#123e70;padding:13px 16px;margin:0;font-size:16px;border-top:1px solid #c4e3f6}
+.term-heading small{display:block;font-size:13px;margin-top:2px;color:#346184}
+.term-heading strong{white-space:nowrap;color:#0756ac;font-variant-numeric:tabular-nums}
+.overview .bar{position:sticky;top:0;background:#f1faff;z-index:3;padding:8px 0}
+.overview .row{scroll-margin-top:72px}
+.overview .head,.overview footer,#running{display:none}
+.overview.scrolled #running{display:block;font-weight:600;color:#0756ac}
+.overview h2{font-size:16px}
+@media(max-width:510px){
+ .term-heading{font-size:14px;padding:12px}
+ .overview.scrolled .bar h2{display:none}
+}
 </style>
 <header><div class="left"><img class="logo" src="assets/logo.png" width="44" height="44" alt=""><h1>GPA Calculator</h1></div><select id="semester" aria-label="Semester"></select></header>
 <main>
 <section class="summary"><div aria-live="polite"><span class="muted">Current GPA</span><div id="score"></div><div id="status"></div></div>
 <div class="stats"><div><span>Target GPA</span><button id="target" title="Edit target GPA" aria-label="Edit target GPA"></button></div><div><span>Graded credits</span><strong id="credits"></strong></div><div><span>Courses</span><strong id="count"></strong></div></div></section>
-<div class="bar"><h2>Courses <small id="total"></small></h2><button class="primary" id="add">＋ Add course</button></div>
+<div class="bar"><h2>Courses <small id="total"></small></h2><span id="running"></span><button class="primary" id="add">＋ Add course</button></div>
 <div id="table"><div class="head"><span>Course · Credits</span><span>Grade</span></div><div id="rows"></div></div>
 <footer><span id="cumulative"></span><button id="reset"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>Reset to defaults</button></footer>
 <p class="muted" id="note"></p><p id="warning" role="alert"></p><div class="left"><button id="load">Import grades</button><button id="download">Export grades</button><input hidden type="file" id="file" accept=".json"></div>
@@ -325,6 +338,11 @@ const defaults=[
 const key='iut-grades-v1',fresh=()=>({data:structuredClone(defaults),targets:{5:4}})
 let state=fresh(),term=5
 try{state=JSON.parse(localStorage.getItem(key))||state}catch{}
+const ALL=-1
+new IntersectionObserver(([entry])=>{
+ document.querySelector("main").classList.toggle("scrolled",!entry.isIntersecting)
+}).observe($("score"))
+$('semester').add(new Option('All semesters',ALL))
 terms.forEach((name,i)=>$('semester').add(new Option(name,i)))
 $('semester').value=term
 $('semester').onchange=e=>{term=+e.target.value;render()}
@@ -334,7 +352,17 @@ function totals(courses){
  return {all,graded,gpa:graded?(sum/graded).toFixed(2):'—',sum}
 }
 function summary(){
- const list=state.data[term],{all,graded,gpa,sum}=totals(list),goal=state.targets[term]
+ const overview=term===ALL
+ const list=overview?state.data.flat():state.data[term]
+ const {all,graded,gpa,sum}=totals(list),goal=overview?null:state.targets[term]
+ document.querySelector('.summary .muted').textContent=overview?'Cumulative GPA':'Current GPA'
+ $('target').parentElement.hidden=overview
+ $('running').textContent=overview?'Cumulative GPA '+gpa:''
+ if(overview)state.data.forEach((courses,index)=>{
+ const stats=totals(courses)
+ $('termCredits'+index).textContent=stats.graded+' / '+stats.all+' credits graded'
+ $('termGpa'+index).textContent='GPA '+stats.gpa
+ })
  $('score').textContent=gpa
  $('target').textContent=goal==null?'—':goal.toFixed(2)
  $('credits').textContent=graded+' / '+all
@@ -346,10 +374,11 @@ function summary(){
  message=graded===all?(sum>=goal*all?'Target reached':'Below target'):needed>4.5?'Target out of reach with these grades':needed<=0?'Target secured':(Math.ceil(needed*100-1e-8)/100).toFixed(2)+' average needed on remaining credits'
  }
  $('score').dataset.success=message==='Target reached'||message==='Target secured'
+ if(overview&&totals(state.data[6]).graded)message='Includes unassigned senior grades'
  $('status').textContent=message
  const cum=totals(state.data.slice(0,term+1).flatMap((v,i)=>i===6&&term!==6?[]:v))
  $('cumulative').textContent=(term===6?'Projected cumulative':'Cumulative GPA')+'  '+cum.gpa+' · '+cum.graded+' credits'
- $('note').textContent=term>=6?'Use the pencil to assign senior courses to Fall or Spring. Unassigned grades count only in the unassigned preview.':'Cumulative GPA includes entered grades through this semester. Select a grade again to clear it.'
+ $('note').textContent=overview?'All semesters includes every entered grade, including unassigned senior courses. Select a grade again to clear it.':term>=6?'Use the pencil to assign senior courses to Fall or Spring. Unassigned grades count in All semesters and the unassigned preview.':'Cumulative GPA includes entered grades through this semester. Select a grade again to clear it.'
  try{localStorage.setItem(key,JSON.stringify(state))}catch{$('warning').textContent='Browser storage unavailable. Changes last until you close this page.'}
 }
 function render(){
@@ -359,8 +388,25 @@ function render(){
  if(match)course[0]='History '+match[1]
  }
  const rows=$('rows');rows.replaceChildren()
- if(!state.data[term].length){rows.innerHTML='<p style="padding:16px">No courses yet. Add a course or assign one from Senior Year · Unassigned.</p>'}
- state.data[term].forEach((course,i)=>{
+ const overview=term===ALL
+ document.querySelector('main').classList.toggle('overview',overview)
+ const indices=overview?[0,1,2,3,4,5,7,8,6]:[term]
+ for(const index of indices){
+ const section=document.createElement('section')
+ rows.append(section)
+ if(overview){
+ const heading=document.createElement('h3')
+ heading.className='term-heading'
+ heading.innerHTML='<span>'+terms[index]+'<small id="termCredits'+index+'"></small></span><strong id="termGpa'+index+'"></strong>'
+ section.append(heading)
+ }
+ if(!state.data[index].length){
+ const empty=document.createElement('p')
+ empty.style.padding='0 16px'
+ empty.textContent=index>6?'No courses yet. Assign a course from Senior Year · Unassigned.':'No courses yet.'
+ section.append(empty)
+ }
+ state.data[index].forEach((course,i)=>{
  const [name,c]=course,row=document.createElement('div')
  row.className='row'
  row.innerHTML='<div class="name"><span></span><span class="credit"></span></div><div class="grades" role="group"></div><div class="actions"><button><svg viewBox="0 0 24 24"><path d="M3 21l1-5L17 3q2-2 4 0t0 4L8 20zM14 6l4 4"/></svg></button><button><svg viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></button></div>'
@@ -368,8 +414,8 @@ function render(){
  row.querySelector('.credit').textContent=c
  const [edit,remove]=row.querySelectorAll('button')
  edit.ariaLabel='Edit '+name;remove.ariaLabel='Remove '+name
- edit.onclick=()=>editor(i)
- remove.onclick=()=>{if(confirm('Remove '+name+'?')){state.data[term].splice(i,1);render()}}
+ edit.onclick=()=>editor(i,index)
+ remove.onclick=()=>{if(confirm('Remove '+name+'?')){state.data[index].splice(i,1);render()}}
  const group=row.querySelector('.grades')
  group.ariaLabel=name
  function setGrade(grade){
@@ -385,27 +431,33 @@ function render(){
  btn.onclick=()=>setGrade(course[2]===grade?null:grade)
  group.append(btn)
  }
- rows.append(row)
+ section.append(row)
  })
+ }
  summary()
 }
 function modal(title,html,apply){
  $('title').textContent=title;$('fields').innerHTML=html
  form.onsubmit=e=>{e.preventDefault();if(apply()!==false){dialog.close();render()}}
 }
-function editor(i){
- const list=state.data[term],item=list[i]||['',3]
- modal(item===list[i]?'Edit course':'Add course','<label>Course name<input id="course" required maxlength="180" pattern=".*\\S.*"></label><label>Credits<input id="units" required type="number" min="1" max="30"></label>'+(term>=6?'<label>Semester<select id="move"></select></label>':''),()=>{
- const dest=term>=6?+$('move').value:term
+function editor(i,index){
+ const adding=i===undefined,choose=term===ALL||index>=6
+ const list=state.data[index],item=list[i]||['',3]
+ modal(item===list[i]?'Edit course':'Add course','<label>Course name<input id="course" required maxlength="180" pattern=".*\\S.*"></label><label>Credits<input id="units" required type="number" min="1" max="30"></label>'+(choose?'<label>Semester<select id="move"></select></label>':''),()=>{
+ const dest=choose?+$('move').value:index
  const updated=[$('course').value.trim(),+$('units').value,item[2]]
- if(dest!==term){list.splice(i,1);state.data[dest].push(updated)}
+ if(adding||dest!==index){if(!adding)list.splice(i,1);state.data[dest].push(updated)}
  else list[i]=updated
  })
  $('course').value=item[0];$('units').value=item[1]
- if(term>=6){terms.slice(6).forEach((t,k)=>$('move').add(new Option(t,k+6)));$('move').value=term}
+ if(choose){
+ const start=term===ALL?0:6
+ terms.slice(start).forEach((t,k)=>$('move').add(new Option(t,k+start)))
+ $('move').value=index
+ }
  dialog.showModal()
 }
-$('add').onclick=()=>editor(state.data[term].length)
+$('add').onclick=()=>editor(undefined,term===ALL?5:term)
 $('cancel').onclick=()=>dialog.close()
 $('target').onclick=()=>{
  modal('Target GPA','<label>Target from 0 to 4.50<input id="goal" type="number" min="0" max="4.5" step="0.01" placeholder="Leave blank to clear"></label>',()=>{state.targets[term]=$('goal').value===''?null:+$('goal').value})

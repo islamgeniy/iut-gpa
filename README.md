@@ -18,6 +18,12 @@ Spring 2027 with sample grades. Open either screenshot for a closer look.
 |:---:|:---:|
 | [![Desktop calculator with six courses and a 4.28 GPA](assets/desktop.png)](assets/desktop.png) | [![iPhone 13 with a row of grade buttons for each course](assets/iphone.png)](assets/iphone.png) |
 
+## All semesters
+
+Choose **All semesters** in the semester menu to see the full course list. Each heading shows the semester GPA and graded credits. The cumulative GPA stays visible as you scroll and updates as you select grades. Edits carry over to individual semesters.
+
+The overview counts every graded course once, including unassigned senior courses. Leave future grades blank to see only completed results.
+
 ## Try a semester
 
 1. Choose a semester. The calculator opens on Spring 2027 with six courses and 16 credits.
@@ -39,7 +45,7 @@ Each grade has its own outline, from blue for A+ through green, yellow and orang
 
 For example, a three-credit A+ and a two-credit B+ give **4.10** because (3 × 4.5 + 2 × 3.5) ÷ 5 = 4.10.
 
-**Current GPA** covers the selected semester. **Cumulative GPA** includes every entered grade through that semester, including hypothetical grades. Unassigned senior courses count only in the unassigned preview.
+**Current GPA** covers the selected semester. **Cumulative GPA** includes every entered grade through that semester, including hypothetical grades. Unassigned senior grades count in the unassigned preview and All semesters.
 
 ## Save and transfer grades
 
