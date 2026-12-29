@@ -10,10 +10,18 @@
 
 <p align="center"><strong><a href="https://islamgeniy.github.io/iut-gpa/">Open the calculator</a></strong></p>
 
+## Screenshots
+
+Spring 2027 with sample grades. Open either screenshot for a closer look.
+
+| Desktop | iPhone 13 |
+|:---:|:---:|
+| [![Desktop calculator with six courses and a 4.28 GPA](assets/desktop.png)](assets/desktop.png) | [![iPhone 13 with a row of grade buttons for each course](assets/iphone.png)](assets/iphone.png) |
+
 ## Try a semester
 
 1. Choose a semester. The calculator opens on Spring 2027 with six courses and 16 credits.
-2. Select a grade for each course you want to include. On desktop, click a grade again to clear it. On mobile, choose **Clear** in the grade menu.
+2. Select a grade for each course you want to include. Click or tap any grade from **A+** to **F**. Select the same grade again to clear it.
 3. Tap the number under **Target GPA** to set your goal. After you enter a grade, the calculator shows the average you need on the remaining credits.
 4. Use **Add course** or the pencil icon to adjust names and credits. To schedule a senior course, open **Senior Year · Unassigned** and use the pencil to choose Fall 2027 or Spring 2028.
 
