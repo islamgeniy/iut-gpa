@@ -5,7 +5,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
 <style>
 *{box-sizing:border-box}
-body{margin:0 auto;padding:48px 20px;max-width:760px;color:#0a0a0a;font:14px/1.45 -apple-system,system-ui,sans-serif;--line:#e5e5e5;--gray:#707070}
+body{margin:0 auto;padding:48px 20px;max-width:760px;color:#152344;font:14px/1.45 -apple-system,system-ui,sans-serif;--line:#dce3ef;--gray:#546480}
 header,.bar,.summary,.left,.row,.grades,.actions,footer,button,.buttons{display:flex;align-items:center}
 header,.bar,.summary,footer{justify-content:space-between}
 .left{gap:12px}h1{font-size:24px;letter-spacing:-.9px;margin:0}
@@ -30,9 +30,15 @@ h2{font-size:18px;font-weight:600;margin:0}
 .name{flex:1;display:flex;align-items:center;gap:8px;font-size:16px;font-weight:500;line-height:1.28;overflow-wrap:anywhere;min-width:0}
 .credit{background:#f5f5f5;color:#666;padding:2px 6px;border-radius:8px;font-size:12px}
 .grades{gap:6px}
-.grades button{font-weight:600;font-size:12px;border-radius:50%;width:36px;height:36px;padding:0;color:#6b6b6b;border:1px solid var(--line);position:relative}
-.grades button[aria-pressed=true]{background:#171717;color:white;border-color:#171717}
-.grades button[aria-pressed=true]:after{content:'✓';background:#171717;color:white;border:2px solid white;position:absolute;right:-5px;top:-6px;border-radius:50%;width:16px;line-height:16px}
+[data-band=A]{--ink:#174cc2;--wash:#eaf2ff;--rim:#b3cffa}
+[data-band=B]{--ink:#006b4c;--wash:#e0f8ef;--rim:#9ddfc8}
+[data-band=C]{--ink:#855500;--wash:#fff5cf;--rim:#ebcf77}
+[data-band=D]{--ink:#a23e08;--wash:#ffeddf;--rim:#f9bc94}
+[data-band=F]{--ink:#b41940;--wash:#ffe8ef;--rim:#f6aec0}
+
+.grades button{font-weight:600;font-size:12px;border-radius:50%;width:36px;height:36px;padding:0;color:var(--ink);background:var(--wash);border:1px solid var(--rim);position:relative}
+.grades button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.grades button[aria-pressed=true]:after{content:'✓';background:var(--ink);color:white;border:2px solid white;position:absolute;right:-5px;top:-6px;border-radius:50%;width:16px;line-height:16px}
 .actions button{width:32px;padding:8px}.actions button+button{color:var(--gray)}
 footer{padding-top:16px;border-top:1px solid var(--line);flex-wrap:wrap;gap:8px}
 footer button{font-weight:500}dialog{border:1px solid var(--line);border-radius:18px;padding:24px;width:min(390px,92vw);box-shadow:0 14px 50px #0002}
@@ -60,8 +66,8 @@ dialog::backdrop{background:#0005}label{display:grid;gap:6px;margin:16px 0}
  .actions{grid-area:1/2}
  .grades{grid-column:1/-1;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:0;max-width:470px;width:100%;justify-self:center}
  .grades button,.grades button[aria-pressed=true]{width:100%;height:44px;isolation:isolate;border:0;background:transparent;border-radius:6px}
- .grades button:before{content:'';position:absolute;z-index:-1;width:min(90%,38px);aspect-ratio:1;border:1px solid #ddd;border-radius:50%;box-sizing:border-box}
- .grades button[aria-pressed=true]:before{background:#171717;border-color:#171717}
+ .grades button:before{content:'';position:absolute;z-index:-1;width:min(90%,38px);aspect-ratio:1;border:1px solid var(--rim);background:var(--wash);border-radius:50%;box-sizing:border-box}
+ .grades button[aria-pressed=true]:before{background:var(--ink);border-color:var(--ink)}
  .grades button[aria-pressed=true]:after{top:0;right:0;width:12px;line-height:12px;font-size:10px;border-width:1px}
  .actions button{width:44px}
  .primary{padding:8px 12px;font-size:14px}
@@ -70,6 +76,28 @@ dialog::backdrop{background:#0005}label{display:grid;gap:6px;margin:16px 0}
 }
 @media(max-width:510px){#semester{width:100%}}
 @media(max-width:360px){body{padding-inline:9px}.row{padding-left:8px;gap:0}.name{font-size:14px}.summary{padding:12px}}
+
+html{background:#f5f8ff}
+#table,dialog{background:white;box-shadow:0 3px 12px #19377608}
+.head{background:#edf2ff;color:#435580}
+
+.summary{border:0;background:linear-gradient(115deg,#123882,#2549bd 58%,#5635bb);color:white;box-shadow:0 5px 14px #203fa721}
+.summary .muted,.stats span,#status{color:#eef4ff}
+#target{color:#253b99;background:#fff;padding:0 10px;border-radius:9px;margin-top:3px}
+#target:hover{background:#e6ecff}
+#score{font-variant-numeric:tabular-nums}
+#score[data-success=true]{color:#8effd6}
+#semester,.actions button:first-child,#cumulative,#load,#download{color:#244cb2}
+#semester{border-color:#bdcaee;font-weight:500}
+.credit{background:#eeeaff;color:#5c38aa;font-weight:600}
+.primary{background:#214ecb}
+.primary:hover{background:#19399a}
+.actions button+button,#reset,#warning{color:#b41940}
+button:hover{background-color:#edf2ff}
+.grades button:hover{border-color:var(--ink)}
+:focus-visible{outline:3px solid #1463bf;outline-offset:2px}
+#target:focus-visible{outline-color:white}
+@media(hover:hover){.grades button:hover{box-shadow:0 0 0 2px var(--rim)}}
 </style>
 <header><div class="left"><img class="logo" src="assets/logo.png" width="44" height="44" alt=""><h1>GPA Calculator</h1></div><select id="semester" aria-label="Semester"></select></header>
 <main>
@@ -314,6 +342,7 @@ function summary(){
  const needed=(goal*all-sum)/(all-graded)
  message=graded===all?(sum>=goal*all?'Target reached':'Below target'):needed>4.5?'Target out of reach with these grades':needed<=0?'Target secured':(Math.ceil(needed*100-1e-8)/100).toFixed(2)+' average needed on remaining credits'
  }
+ $('score').dataset.success=message==='Target reached'||message==='Target secured'
  $('status').textContent=message
  const cum=totals(state.data.slice(0,term+1).flatMap((v,i)=>i===6&&term!==6?[]:v))
  $('cumulative').textContent=(term===6?'Projected cumulative':'Cumulative GPA')+'  '+cum.gpa+' · '+cum.graded+' credits'
@@ -347,6 +376,7 @@ function render(){
  }
  for(const [grade,value] of Object.entries(points)){
  const btn=document.createElement('button')
+ btn.dataset.band=grade[0]
  btn.textContent=grade;btn.title=grade+' · '+value.toFixed(2)
  btn.setAttribute('aria-pressed',course[2]===grade)
  btn.onclick=()=>setGrade(course[2]===grade?null:grade)
