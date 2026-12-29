@@ -186,7 +186,7 @@ const defaults=[
       3
     ],
     [
-      "The New History of Uzbekistan, Philosophy, Basics of Spirituality and Jurisprudence-1",
+      "History 1",
       1
     ],
     [
@@ -224,7 +224,7 @@ const defaults=[
       3
     ],
     [
-      "The New History of Uzbekistan, Philosophy, Basics of Spirituality and Jurisprudence-2",
+      "History 2",
       1
     ],
     [
@@ -321,6 +321,11 @@ function summary(){
  try{localStorage.setItem(key,JSON.stringify(state))}catch{$('warning').textContent='Browser storage unavailable. Changes last until you close this page.'}
 }
 function render(){
+ // Normalize only the original titles so custom names and grades survive imports.
+ for(const list of state.data)for(const course of list){
+ const match=/^The New History of Uzbekistan, Philosophy, Basics of Spirituality and Jurisprudence-([12])$/.exec(course[0])
+ if(match)course[0]='History '+match[1]
+ }
  const rows=$('rows');rows.replaceChildren()
  if(!state.data[term].length){rows.innerHTML='<p style="padding:16px">No courses yet. Add a course or assign one from Senior Year · Unassigned.</p>'}
  state.data[term].forEach((course,i)=>{
