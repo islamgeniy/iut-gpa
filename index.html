@@ -1,15 +1,17 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IUT GPA Calculator</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
 <style>
 *{box-sizing:border-box}
 body{margin:0 auto;padding:48px 20px;max-width:760px;color:#0a0a0a;font:14px/1.45 -apple-system,system-ui,sans-serif;--line:#e5e5e5;--gray:#707070}
 header,.bar,.summary,.left,.row,.grades,.actions,footer,button,.buttons{display:flex;align-items:center}
 header,.bar,.summary,footer{justify-content:space-between}
 .left{gap:12px}h1{font-size:24px;letter-spacing:-.9px;margin:0}
-.logo{background:#171717;color:white;padding:11px;border-radius:14px;display:grid}
+.logo{border-radius:14px}
 svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.logo svg{width:22px;height:22px}
+
 button,input,select{font:inherit;background:white;color:inherit;border:1px solid var(--line);border-radius:9px;padding:8px 12px;min-width:0}
 button,select{cursor:pointer}button{justify-content:center;gap:6px;border:0}button:hover{background:#eee}
 .summary{margin:32px 0 24px;border:1px solid var(--line);border-radius:19px;padding:24px;box-shadow:0 1px 3px #0002;min-height:232px}
@@ -41,7 +43,7 @@ dialog::backdrop{background:#0005}label{display:grid;gap:6px;margin:16px 0}
 @media(max-width:710px),(pointer:coarse) and (max-width:950px){
  body{padding:18px 14px calc(24px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
  header{flex-wrap:wrap;gap:14px}
- h1{font-size:22px}.logo{padding:9px;border-radius:12px}
+ h1{font-size:22px}.logo{width:40px;height:40px;border-radius:12px}
  button,input,select{min-height:44px;touch-action:manipulation}
  select,input{font-size:16px}
  select{appearance:none;-webkit-appearance:none;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' stroke='%23666' fill='none' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 12px center;padding-right:32px}
@@ -68,7 +70,7 @@ dialog::backdrop{background:#0005}label{display:grid;gap:6px;margin:16px 0}
 @media(max-width:510px){#semester{width:100%}}
 @media(max-width:360px){body{padding-inline:9px}.row{padding-left:8px;gap:0}.name{font-size:14px}.summary{padding:12px}}
 </style>
-<header><div class="left"><div class="logo"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7"/></svg></div><h1>GPA Calculator</h1></div><select id="semester" aria-label="Semester"></select></header>
+<header><div class="left"><img class="logo" src="assets/logo.png" width="44" height="44" alt=""><h1>GPA Calculator</h1></div><select id="semester" aria-label="Semester"></select></header>
 <main>
 <section class="summary"><div aria-live="polite"><span class="muted">Current GPA</span><div id="score"></div><div id="status"></div></div>
 <div class="stats"><div><span>Target GPA</span><button id="target" title="Edit target GPA" aria-label="Edit target GPA"></button></div><div><span>Graded credits</span><strong id="credits"></strong></div><div><span>Courses</span><strong id="count"></strong></div></div></section>
