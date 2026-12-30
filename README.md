@@ -45,13 +45,7 @@ Each grade has its own outline, from blue for A+ through green, yellow and orang
 
 For example, a three-credit A+ and a two-credit B+ give **4.10** because (3 × 4.5 + 2 × 3.5) ÷ 5 = 4.10.
 
-**Current GPA** covers the selected semester. **Cumulative GPA** includes every entered grade through that semester, including hypothetical grades. Unassigned senior grades count in the unassigned preview and All semesters.
-
-## Save and transfer grades
-
-Your grades stay in this browser’s local storage. They do not sync automatically. Before clearing browser data or switching devices, choose **Export grades** and keep the JSON file private.
-
-On another device, open the calculator, choose **Import grades** and select the backup. Importing replaces all semesters and targets in that browser. **Reset to defaults** restores the selected semester. Resetting a senior view resets all three senior views together.
+**Current GPA** covers the selected semester. Select **All semesters** to see cumulative GPA. Grades are saved locally in the current browser.
 
 ## Run locally
 

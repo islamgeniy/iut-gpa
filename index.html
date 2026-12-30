@@ -6,8 +6,8 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0 auto;padding:48px 20px;max-width:760px;color:#152344;font:14px/1.45 -apple-system,system-ui,sans-serif;--line:#dce3ef;--gray:#546480}
-header,.bar,.summary,.left,.row,.grades,.actions,footer,button,.buttons{display:flex;align-items:center}
-header,.bar,.summary,footer{justify-content:space-between}
+header,.bar,.summary,.left,.row,.grades,.actions,button,.buttons{display:flex;align-items:center}
+header,.bar,.summary{justify-content:space-between}
 .left{gap:12px}h1{font-size:24px;letter-spacing:-.9px;margin:0}
 .logo{border-radius:14px}
 svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -43,8 +43,7 @@ h2{font-size:18px;font-weight:600;margin:0}
 .grades button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
 .grades button[aria-pressed=true]:after{content:'✓';background:var(--ink);color:white;border:2px solid white;position:absolute;right:-5px;top:-6px;border-radius:50%;width:16px;line-height:16px}
 .actions button{width:32px;padding:8px}.actions button+button{color:var(--gray)}
-footer{padding-top:16px;border-top:1px solid var(--line);flex-wrap:wrap;gap:8px}
-footer button{font-weight:500}dialog{border:1px solid var(--line);border-radius:18px;padding:24px;width:min(390px,92vw);box-shadow:0 14px 50px #0002}
+dialog{border:1px solid var(--line);border-radius:18px;padding:24px;width:min(390px,92vw);box-shadow:0 14px 50px #0002}
 dialog::backdrop{background:#0005}label{display:grid;gap:6px;margin:16px 0}
 .buttons{justify-content:flex-end;gap:8px;margin-top:20px}.buttons button{padding:9px 16px}
 [hidden]{display:none!important}
@@ -74,8 +73,7 @@ dialog::backdrop{background:#0005}label{display:grid;gap:6px;margin:16px 0}
  .grades button[aria-pressed=true]:after{top:0;right:0;width:12px;line-height:12px;font-size:10px;border-width:1px}
  .actions button{width:44px}
  .primary{padding:8px 12px;font-size:14px}
- main>.left button{border:1px solid var(--line);flex:1;padding:8px}
- footer{padding-top:10px}dialog{max-height:90dvh;overflow:auto}
+ dialog{max-height:90dvh;overflow:auto}
 }
 @media(max-width:510px){#semester{width:100%}}
 @media(max-width:360px){body{padding-inline:9px}.row{padding-left:8px;gap:0}.name{font-size:14px}.summary{padding:12px}}
@@ -90,12 +88,12 @@ html{background:#f1faff}
 #target:hover{background:#e6ecff}
 #score{font-variant-numeric:tabular-nums}
 #score[data-success=true]{color:#8effd6}
-#semester,.actions button:first-child,#cumulative,#load,#download{color:#244cb2}
+#semester,.actions button:first-child{color:#244cb2}
 #semester{border-color:#bdcaee;font-weight:500}
 .credit{background:#def4ff;color:#006295;font-weight:600}
 .primary{background:#214ecb}
 .primary:hover{background:#19399a}
-.actions button+button,#reset,#warning{color:#b41940}
+.actions button+button,#warning{color:#b41940}
 button:hover{background-color:#edf2ff}
 .grades button:hover{border-color:var(--ink)}
 :focus-visible{outline:3px solid #1463bf;outline-offset:2px}
@@ -107,7 +105,7 @@ button:hover{background-color:#edf2ff}
 .term-heading strong{white-space:nowrap;color:#0756ac;font-variant-numeric:tabular-nums}
 .overview .bar{position:sticky;top:0;background:#f1faff;z-index:3;padding:8px 0}
 .overview .row{scroll-margin-top:72px}
-.overview .head,.overview footer,#running{display:none}
+.overview .head,#running{display:none}
 .overview.scrolled #running{display:block;font-weight:600;color:#0756ac}
 .overview h2{font-size:16px}
 @media(max-width:510px){
@@ -121,9 +119,8 @@ button:hover{background-color:#edf2ff}
 <div class="stats"><div><span>Target GPA</span><button id="target" title="Edit target GPA" aria-label="Edit target GPA"></button></div><div><span>Graded credits</span><strong id="credits"></strong></div><div><span>Courses</span><strong id="count"></strong></div></div></section>
 <div class="bar"><h2>Courses <small id="total"></small></h2><span id="running"></span><button class="primary" id="add">＋ Add course</button></div>
 <div id="table"><div class="head"><span>Course · Credits</span><span>Grade</span></div><div id="rows"></div></div>
-<footer><span id="cumulative"></span><button id="reset"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>Reset to defaults</button></footer>
-<p class="muted" id="note"></p><p id="warning" role="alert"></p><div class="left"><button id="load">Import grades</button><button id="download">Export grades</button><input hidden type="file" id="file" accept=".json"></div>
-<p class="muted">Saved in this browser only. Export a backup to transfer your grades to another device.</p></main>
+<div id="warning" role="alert"></div>
+</main>
 <dialog><form><h2 id="title"></h2><div id="fields"></div><div class="buttons"><button type="button" id="cancel">Cancel</button><button class="primary" id="save">Save</button></div></form></dialog>
 <script>
 const $=id=>document.getElementById(id), dialog=document.querySelector('dialog'), form=document.querySelector('form')
@@ -349,12 +346,6 @@ try{
    targets:Object.fromEntries(Object.entries(targets).filter(([i])=>Number(i)<terms.length))
   }
  }
- if(previous){
-  const backup=document.createElement('button')
-  backup.textContent='Download original saved data'
-  backup.onclick=()=>saveBackup(previous,'IUT-original.json')
-  $('note').after(backup)
- }
 }catch{}
 const ALL=-1
 new IntersectionObserver(([entry])=>{
@@ -394,9 +385,6 @@ function summary(){
  $('score').dataset.success=message==='Target reached'||message==='Target secured'
  if(overview&&totals(state.data[6]).graded)message='Includes unassigned senior grades'
  $('status').textContent=message
- const cum=totals(state.data.slice(0,term+1).flatMap((v,i)=>i===6&&term!==6?[]:v))
- $('cumulative').textContent=(term===6?'Projected cumulative':'Cumulative GPA')+'  '+cum.gpa+' · '+cum.graded+' credits'
- $('note').textContent=overview?'All semesters includes every entered grade, including unassigned senior courses. Select a grade again to clear it.':term>=6?'Use the pencil to assign senior courses to Fall or Spring. Unassigned grades count in All semesters and the unassigned preview.':'Cumulative GPA includes entered grades through this semester. Select a grade again to clear it.'
  try{localStorage.setItem(key,JSON.stringify(state))}catch{$('warning').textContent='Browser storage unavailable. Changes last until you close this page.'}
 }
 function render(){
@@ -481,35 +469,5 @@ $('target').onclick=()=>{
  modal('Target GPA','<label>Target from 0 to 4.50<input id="goal" type="number" min="0" max="4.5" step="0.01" placeholder="Leave blank to clear"></label>',()=>{state.targets[term]=$('goal').value===''?null:+$('goal').value})
  $('goal').value=state.targets[term]??'';dialog.showModal()
 }
-$('reset').onclick=()=>{
- if(!confirm(term>=6?'Reset all senior courses, assignments and grades to the original unassigned list?':'Restore default courses, grades and target for '+terms[term]+'?'))return
- const original=fresh()
- for(const i of term>=6?[6,7,8]:[term]){state.data[i]=original.data[i];state.targets[i]=original.targets[i]}
- render()
-}
 render()
-
-$('download').onclick=()=>saveBackup(JSON.stringify(state,null,2),'IUT-grades.json')
-function saveBackup(json,filename){
- const url=URL.createObjectURL(new Blob([json],{type:'application/json'}))
- const a=document.createElement('a')
- a.href=url;a.download=filename;a.click()
- setTimeout(()=>URL.revokeObjectURL(url),30000)
-}
-$('load').onclick=()=>$('file').click()
-$('file').onchange=async e=>{
- const file=e.target.files[0]
- if(!file)return
- e.target.value=''
- try{
- const {data,targets}=JSON.parse(await file.text())
- if(!Array.isArray(data)||data.length!==terms.length||!data.every(list=>Array.isArray(list)&&list.every(row=>{
- if(!Array.isArray(row))return false
- const [name,c,g]=row
- return typeof name==='string'&&name.trim()&&Number.isInteger(c)&&c>0&&c<=30&&(g==null||typeof g==='string'&&Object.hasOwn(points,g))
- }))||!targets||typeof targets!=='object'||Array.isArray(targets)||!Object.values(targets).every(t=>t==null||Number.isFinite(t)&&t>=0&&t<=4.5))throw Error()
- if(!confirm('Replace courses, grades and targets for all semesters in this browser with this backup?'))return
- state={data,targets};render()
- }catch{alert('Could not read this backup. Choose a valid IUT grades JSON file.')}
-}
 </script></html>
